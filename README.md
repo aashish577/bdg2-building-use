@@ -185,28 +185,6 @@ figure and table with a short explanation of how to read it.
 The last cell zips `results/` into `results.zip` and downloads it. Colab deletes files when the
 runtime disconnects, so download before closing the tab.
 
----
-
-## 4. Put the code on GitHub (required "link to the code")
-
-Easiest route, no command line: create a **public** repository at <https://github.com/new>
-(for example `bdg2-building-use`, with no README), click **uploading an existing file**, drag in
-everything in this folder, and click **Commit changes**. Then open the repository link in a private
-browser window to check that it works without logging in.
-
-With git installed you can instead run, in this folder:
-
-```bash
-git init && git add . && git commit -m "BDG2 cross-site building-use classification"
-git branch -M main
-git remote add origin https://github.com/<your-user>/bdg2-building-use.git
-git push -u origin main
-```
-
-`data/raw/` is excluded by `.gitignore`; anyone who runs the code downloads the data
-automatically.
-
----
 
 ## 5. How the study works (short version)
 
@@ -234,19 +212,6 @@ automatically.
 
 ---
 
-### Rebuilding the slides (optional)
-
-The deck is generated from `results/` so its numbers always match the paper. With Node.js installed:
-
-```bash
-npm install pptxgenjs
-node presentation/build_deck.js
-```
-
-You can also simply edit the `.pptx` in PowerPoint, Keynote, or Google Slides.
-
----
-
 ## 6. Troubleshooting
 
 | Problem | Fix |
@@ -263,7 +228,3 @@ You can also simply edit the `.pptx` in PowerPoint, Keynote, or Google Slides.
 
 * Data: C. Miller et al., "The Building Data Genome Project 2," *Scientific Data* 7, 368 (2020),
   <https://github.com/buds-lab/building-data-genome-project-2> (CC BY 4.0 / MIT).
-* AI use (required by the course policy): Claude (Anthropic) assisted with the feasibility
-  analysis, code drafting, debugging, and editing of the proposal, paper, and slides. All results
-  come from running this code on the official data; the author reviewed the code and the text and
-  can explain every step.
