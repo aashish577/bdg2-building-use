@@ -1,0 +1,5 @@
+,gap,ci_low,ci_high,p_gap_le_0
+Majority baseline,0.0000,0.0000,0.0000,1.0000
+Logistic regression,0.1607,0.0223,0.2384,0.0000
+Decision tree,0.1247,-0.0125,0.1972,0.0455
+Random forest,0.2232,0.0324,0.3049,0.0005

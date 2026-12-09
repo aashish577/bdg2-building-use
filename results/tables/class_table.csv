@@ -1,0 +1,17 @@
+primaryspaceusage,buildings,sites,sites_with_5plus,largest_site,largest_site_share,kept
+Education,539,15,15,Rat,0.1614,True
+Office,253,12,11,Hog,0.2727,True
+Entertainment/public assembly,156,13,8,Rat,0.2821,True
+Lodging/residential,144,13,9,Cockatoo,0.1944,True
+Public services,125,11,7,Rat,0.6720,True
+Healthcare,24,6,2,Eagle,0.3750,False
+Parking,20,5,2,Hog,0.3500,False
+Other,16,5,0,Panther,0.2500,False
+Warehouse/storage,11,4,1,Rat,0.4545,False
+Manufacturing/industrial,11,3,1,Hog,0.4545,False
+Retail,10,4,1,Panther,0.5000,False
+Services,9,2,1,Bull,0.5556,False
+Food sales and service,6,4,0,Eagle,0.3333,False
+Technology/science,5,4,0,Bear,0.4000,False
+Utility,4,3,0,Cockatoo,0.5000,False
+Religious worship,3,3,0,Cockatoo,0.3333,False

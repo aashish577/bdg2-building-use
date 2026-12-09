@@ -1,0 +1,4 @@
+model,random_fixed,random_nested,random_nested_sd,loso_fixed,loso_nested,loso_nested_balanced_accuracy,loso_nested_accuracy,ci_low,ci_high,gap_fixed,gap_nested,gap_nested_ci_low,gap_nested_ci_high,gap_nested_p_le_0,typical_setting_loso,typical_setting_random
+Logistic regression,0.5686,0.5696,0.0078,0.4079,0.4105,0.4463,0.4478,0.3434,0.4736,0.1607,0.1591,0.0238,0.2307,0.0000,C=0.1 (12/16 folds),C=1 (13/25 folds)
+Decision tree,0.4554,0.5015,0.0175,0.3308,0.3311,0.3559,0.3747,0.2635,0.3952,0.1246,0.1705,0.0430,0.2493,0.0000,"max_depth=6, min_samples_leaf=5 (6/16 folds)","max_depth=8, min_samples_leaf=5 (10/25 folds)"
+Random forest,0.6111,0.6053,0.0069,0.3879,0.3930,0.4231,0.4790,0.3124,0.4662,0.2232,0.2123,0.0170,0.3059,0.0015,"max_features=0.3, min_samples_leaf=1, max_depth=10 (4/16 folds)","max_features=sqrt, min_samples_leaf=2, max_depth=10 (5/25 folds)"

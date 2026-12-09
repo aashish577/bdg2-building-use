@@ -1,0 +1,7 @@
+feature,importance_mean,importance_std
+Weekday hourly profile (24),0.1158,0.0085
+Peak/base shape,0.0220,0.0038
+Monthly profile (12),0.0154,0.0050
+Variability & autocorrelation,0.0109,0.0052
+Seasonal & holiday ratios,0.0078,0.0038
+"Weekly ratios (weekend, night/day)",0.0050,0.0043

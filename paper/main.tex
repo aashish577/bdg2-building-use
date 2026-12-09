@@ -1,0 +1,357 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Cross-Site Classification of Building Use from Electricity Load Shapes: How Much Does Random Cross-Validation Overstate Performance?}
+
+\author{\IEEEauthorblockN{Aashish Acharya}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{Georgia State University}\\
+Atlanta, GA, USA \\
+%% TODO before submission: replace with your GSU e-mail address
+\texttt{your-email@student.gsu.edu}}
+}
+
+\maketitle
+
+\begin{abstract}
+A building's primary use (education, office, lodging, and so on) is needed for energy benchmarking but is often missing or wrong in building records. Because different uses follow different occupancy schedules, the use can be inferred from hourly smart-meter data. Published studies usually evaluate such classifiers with random cross-validation, which places buildings from the same campus or city in both the training and the test set. We ask how well load-shape features classify building use at sites the model has never seen, and how much random validation overstates that performance. Using the Building Data Genome Project~2 (BDG2), we select 1,217 non-residential buildings at 16 sites in five use classes, apply documented cleaning rules (including the discovery that one site's ``hourly'' data are daily totals), and summarize each two-year hourly series by 50 scale-free shape features. A majority baseline, multinomial logistic regression, a shallow decision tree, and a random forest are compared under stratified 5-fold random cross-validation and leave-one-site-out (LOSO) validation. The random forest reaches a macro-F1 of 0.611 under random cross-validation but only 0.388 at unseen sites, a gap of 0.223 (95\% site-bootstrap CI 0.032--0.305); logistic regression transfers slightly better (LOSO macro-F1 0.408). Nested cross-validation, which tunes each model's hyperparameters in an inner loop that never sees the outer test fold (site-grouped for LOSO), leaves these conclusions unchanged: tuned LOSO macro-F1 is 0.393 for the random forest and 0.411 for logistic regression, and the random-minus-LOSO gap remains 0.16--0.21 for every learner. Lodging and education transfer best, while public services, 67\% of which come from one site, are never recognized at that site once it is held out. The 24-hour weekday profile is by far the most transferable information. Random validation is therefore a poor guide to performance at new sites, and site-held-out validation should be the default for this task.
+\end{abstract}
+
+\begin{IEEEkeywords}
+building energy, smart meter, load profile, classification, random forest, cross-validation, domain shift, data mining
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Buildings account for a large share of electricity use, and comparing a building with peers of the same type (benchmarking) is a basic step in finding waste. Benchmarking needs the building's primary use, but in large portfolios that label is often missing, outdated, or recorded inconsistently. Hourly electricity meters, by contrast, are now common. Since an office, a school, a dormitory and a theater are occupied at different hours, days and seasons, their \emph{load shapes} differ, and supervised learning can infer the use from the meter alone~\cite{miller2017mining,miller2019whats}.
+
+How such a classifier is evaluated matters as much as how it is built. Buildings at the same site (a university campus or a city portfolio) share climate, operating schedules, metering equipment and labeling habits. A random split puts buildings from every site in both training and test folds, so a model can score well by recognizing site-specific patterns rather than use-specific ones. In data with this kind of group structure, random cross-validation is known to underestimate error~\cite{roberts2017cross}. In practice, a classifier would be applied to a new portfolio, which corresponds to a site the model has never seen.
+
+This project therefore asks: \emph{How well can electricity load-shape features classify the primary use of non-residential buildings at previously unseen sites, and how much does performance decline compared with conventional random cross-validation?} Two sub-questions follow: which classes generalize best and worst, and which features are most informative?
+
+The contributions are:
+\begin{itemize}
+\item a reproducible, documented pipeline from the raw BDG2 files~\cite{miller2020bdg2} to cleaned series and 50 interpretable shape features, including a data-quality finding (one site stores daily totals spread over 24 hours) that would otherwise leak site identity into the features;
+\item a paired comparison of four classifiers under random 5-fold and leave-one-site-out validation, with site-level bootstrap confidence intervals for the gap between them, repeated with nested cross-validation (site-grouped inner tuning) to show that the gap is not an artifact of untuned hyperparameters;
+\item an analysis of \emph{why} performance drops: per-class and per-site results, site identifiability, permutation importance measured on held-out sites, clustering, and robustness checks.
+\end{itemize}
+The contribution is not a new classifier; it is an honest estimate of cross-site transfer and of the optimism of random validation.
+
+Section~II reviews related work and the methods used. Section~III describes the data, preprocessing, features and evaluation design. Section~IV presents results, and Section~V discusses them, lists limitations and concludes. All code, figures and tables are available at %% TODO before submission: replace with your repository URL
+\url{https://github.com/<your-user>/bdg2-building-use}.
+
+%=====================================================================
+\section{Related Work and Theory}
+%=====================================================================
+\subsection{Building-use classification from meter data}
+Miller and Meggers~\cite{miller2017mining} extracted temporal features from the electricity data of 507 buildings in the first Building Data Genome project and predicted principal use with a random forest. Miller~\cite{miller2019whats} studied the interpretability of such classifiers. Park et al.~\cite{park2019apples} clustered daily profiles of 3,829 buildings and found a small number of fundamental load shapes that cut across labeled building types, which suggests that labels and shapes do not map one to one. BDG2~\cite{miller2020bdg2}, which also underlies the ASHRAE Great Energy Predictor~III competition~\cite{miller2020ashrae}, provides two years of hourly data for 1,636 buildings at 19 sites. This project evaluates use classification on BDG2 with entire sites held out, which is the setting a new portfolio presents.
+
+\subsection{Validation with grouped data}
+When observations form groups that share unmeasured traits, random cross-validation lets the model exploit those traits, and the estimated error is too optimistic for new groups. Roberts et al.~\cite{roberts2017cross} recommend blocking the folds by group. Here a group is a site, and leave-one-site-out (LOSO) is the blocked design. A second source of optimism is model selection: if hyperparameters are chosen by the same cross-validation that reports the score, the score is biased upward~\cite{varma2006bias,cawley2010overfitting}. \emph{Nested cross-validation} removes this bias with two loops: an inner loop selects hyperparameters using only the outer training data, and the outer loop scores the selected model on data that played no part in the choice~\cite{varma2006bias}. With grouped data, the inner loop must be grouped too; otherwise tuning rewards settings that exploit group signatures.
+
+\subsection{Methods used}
+\emph{Multinomial logistic regression} models the log-odds of each class as a linear function of standardized features, so its coefficients are directly interpretable~\cite{han2011data}. A \emph{decision tree} recursively splits on the feature threshold that most reduces impurity; limiting its depth yields readable rules. A \emph{random forest}~\cite{breiman2001random} averages many trees grown on bootstrap samples with random feature subsets, which captures nonlinear interactions with low variance. Class imbalance is handled with weights inversely proportional to class frequency.
+
+\emph{Macro-F1}, the unweighted mean of the per-class $F_1 = 2PR/(P+R)$, weights every class equally and is therefore the primary metric; balanced accuracy (mean recall) is reported alongside. Because buildings within a site are dependent, confidence intervals use a \emph{cluster bootstrap}~\cite{efron1993bootstrap}: whole sites are resampled with replacement. \emph{Permutation importance}~\cite{breiman2001random} measures the drop in a score when one feature's values are shuffled. \emph{k-means} partitions profiles by minimizing within-cluster squared distance; the silhouette~\cite{rousseeuw1987silhouettes} guides the choice of $k$ and the adjusted Rand index (ARI)~\cite{hubert1985comparing} compares clusters with labels. Principal component analysis (PCA) is used for visualization.
+
+%=====================================================================
+\section{Materials and Methods}
+%=====================================================================
+\subsection{Data explanation and characterization}
+BDG2~\cite{miller2020bdg2} was downloaded from its official repository (SHA-256 checksums verified). The metadata table has 1,636 buildings $\times$ 32 attributes at 19 sites in North America and Europe. The raw electricity file contains hourly readings (kWh, local time) from 1~January~2016 to 31~December~2017, i.e., 17,544 hours for 1,578 buildings, or 27.7 million building-hours of which 95.3\% are non-missing. The class label is the metadata field \texttt{primaryspaceusage} (16 categories). Site names are anonymized animal names (e.g., Rat, Fox).
+
+\subsection{Data quality check and preprocessing}
+\textbf{Building and class selection.} Table~\ref{tab:funnel} shows each selection rule. A building must have a use label and positive readings in at least 80\% of hours. Exploration then revealed that every building at site Gator, plus two others, report a single repeated value on almost every day: the meter stores a daily total divided evenly over 24 hours. Such series have no intra-day shape and would let a model recognize Gator by its ``flat'' profiles, so buildings with more than 50\% of well-covered days constant were excluded. Finally, to test a class at unseen sites it must occur at several sites; we keep classes with at least five usable buildings at each of at least five sites. Five classes remain (Table~\ref{tab:classes}); the other 11 categories (119 buildings, e.g., healthcare, parking) cannot meet the rule and are excluded rather than merged, since merging unrelated uses would blur distinct patterns. Compared with the project proposal, the Gator finding reduced the data from 1,271 buildings at 17 sites to 1,217 at 16 sites.
+
+\begin{table}[t]
+\caption{Building selection funnel}
+\label{tab:funnel}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Step & Buildings & Sites \\
+\midrule
+In metadata & 1,636 & 19 \\
+With electricity meter & 1,578 & 19 \\
+\quad and a use label & 1,559 & 18 \\
+\quad and $\geq$80\% positive hours & 1,400 & 17 \\
+\quad and real hourly resolution & 1,336 & 16 \\
+\quad and class at $\geq$5 sites with $\geq$5 bldgs & \textbf{1,217} & \textbf{16} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Modelled classes (after selection)}
+\label{tab:classes}
+\centering
+\begin{tabular}{lrrrl}
+\toprule
+Class & Bldgs & Sites & Sites$^{a}$ & Largest site \\
+\midrule
+Education & 539 & 15 & 15 & Rat 16\% \\
+Office & 253 & 12 & 11 & Hog 27\% \\
+Entertainment/assembly & 156 & 13 & 8 & Rat 28\% \\
+Lodging/residential & 144 & 13 & 9 & Cockatoo 19\% \\
+Public services & 125 & 11 & 7 & Rat 67\% \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^{a}$Sites with $\geq$5 usable buildings of the class.}
+\end{tabular}
+\end{table}
+
+\textbf{Cleaning rules.} Exploration showed missing hours, long runs of zeros, stuck values, spikes, and inconsistent daylight-saving-time (DST) handling (some sites leave the spring hour empty; two sites record the autumn repeated hour as a doubled value). Rather than assuming every zero or high value is wrong, we applied the following documented rules, each of which converts readings to missing values (Table~\ref{tab:audit}): (1)~the four DST transition hours of each site's time zone; (2)~zero runs lasting $\geq$24\,h (a whole day at zero is an outage for an occupied, otherwise-metered building; shorter zero runs are kept because they may be real off-hours); (3)~identical non-zero values repeated for $\geq$24\,h (stuck meter or forward-filled gaps); (4)~readings above 10 times the building's median positive reading. Gaps of at most 3\,h were then linearly interpolated; longer gaps remain missing and are skipped by the NaN-aware feature calculations. After cleaning, 6.1\% of the selected building-hours are missing. Fig.~\ref{fig:cleaning} shows a building where long zero runs were removed.
+
+\begin{table}[t]
+\caption{Cleaning audit for the 1,217 selected buildings (21.35 million building-hours)}
+\label{tab:audit}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Rule & Readings & Share \\
+\midrule
+Missing in raw file & 260,687 & 1.22\% \\
+DST transition hours & 3,799 & 0.02\% \\
+Zero runs $\geq$ 24\,h & 372,525 & 1.74\% \\
+Flat-lines $\geq$ 24\,h & 692,290 & 3.24\% \\
+Spikes $>$ 10$\times$ median & 25,888 & 0.12\% \\
+Filled by interpolation ($\leq$3\,h) & $-$43,520 & $-$0.20\% \\
+\midrule
+Missing after cleaning & 1,311,669 & 6.14\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig02_cleaning_example.pdf}
+\caption{Cleaning example (building with the most affected hours). Red: readings set to missing (here, zero runs lasting months). The remaining series keeps its daily and seasonal pattern.}
+\label{fig:cleaning}
+\end{figure}
+
+\textbf{Feature construction (transformation).} Each building's cleaned series is divided by its own mean, so features describe shape, not size. Holidays (24~Dec--1~Jan) are excluded from weekday/weekend averages. The 50 features are: the mean weekday load at each of the 24 hours (\texttt{wd\_h00}--\texttt{wd\_h23}); the mean load in each of the 12 months; and 14 scalars: night-to-day ratio (00--05\,h vs.\ 09--17\,h on weekdays), weekend-to-weekday ratio, load factor (mean / 99th percentile), base-to-peak ratio (5th / 95th percentile), peak hour encoded as $\sin$ and $\cos$ of $2\pi h/24$ (so 23\,h and 0\,h are close), 24-h and 168-h autocorrelation, summer-to-winter ratio (Jun--Aug vs.\ Dec--Feb; all sites are in the Northern Hemisphere), a winter-holiday ratio (24~Dec--1~Jan vs.\ 3--16~Dec weekdays), the hourly coefficient of variation, the variation of daily means, and morning (05$\rightarrow$09\,h) and evening (16$\rightarrow$21\,h) ramps.
+
+\textbf{Leakage control.} Building identifiers such as \texttt{Panther\_office\_Hannah} contain the site and a use token, so identifiers, site IDs and all site-identifying metadata (time zone, coordinates, industry, other meters) are never used as features. Missing feature values (one in the whole matrix) are imputed with the training-fold median, and scaling is fit on training folds only, inside a scikit-learn pipeline~\cite{pedregosa2011scikit}.
+
+\subsection{Data analysis/mining: classification models}
+We compare (i) a majority-class baseline, (ii) multinomial logistic regression ($L_2$, $C=1$, standardized inputs), (iii) a decision tree of depth~4 (minimum 10 buildings per leaf), and (iv) a random forest (500 trees, $\sqrt{p}$ features per split, minimum 2 buildings per leaf). All use balanced class weights. In the main analysis these hyperparameters are fixed in advance, so that both validation schemes evaluate exactly the same models and no test fold influences model choice. Nested cross-validation (Section~III-D) then tunes them over the grids in Table~\ref{tab:grids} to check that the conclusions do not depend on this choice.
+
+\begin{table}[t]
+\caption{Hyperparameter grids searched by nested cross-validation (fixed main-analysis value in bold)}
+\label{tab:grids}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lll}
+\toprule
+Model & Hyperparameter & Values \\
+\midrule
+Logistic reg. & $C$ (inverse $L_2$ strength) & 0.01, 0.1, \textbf{1}, 10 \\
+Decision tree & max.\ depth & 3, \textbf{4}, 6, 8 \\
+ & min.\ buildings per leaf & 5, \textbf{10}, 20 \\
+Random forest & features per split & \textbf{$\sqrt{p}$}, 30\% of $p$ \\
+ & min.\ buildings per leaf & 1, \textbf{2}, 5 \\
+ & max.\ depth & \textbf{none}, 10 \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize Grid sizes: 4, 12 and 12 settings; forests use 300 trees when nested.}
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation and interpretation}
+\textbf{Validation schemes.} (a)~Stratified 5-fold random cross-validation, repeated five times with different shuffles (training and test buildings share sites); (b)~leave-one-site-out: 16 folds, each holding out every building of one site. Out-of-fold predictions are pooled before computing a metric. \textbf{Uncertainty.} 2,000 site-level bootstrap replicates resample the 16 sites with replacement and recompute macro-F1 for both schemes on the same resampled sites, which gives 95\% percentile intervals for each score and a \emph{paired} interval for the random~$-$~LOSO gap. \textbf{Nested cross-validation.} Both schemes are repeated with hyperparameter tuning inside each outer fold. \emph{Nested LOSO}: the outer loop holds out one site; the inner loop is 5-fold GroupKFold over the remaining 15 sites, so every inner validation fold also consists of unseen sites, and the held-out site never influences tuning. \emph{Nested random CV}: the outer loop is stratified 5-fold CV over buildings (5 repeats) with a stratified 5-fold inner loop, i.e., the conventional nested design that ignores sites. In every outer fold, grid search picks the setting with the best inner macro-F1, refits it on the whole outer training set and predicts the outer test fold; predictions are pooled and bootstrapped exactly as above. For the forest this means 976 model fits for nested LOSO and 1,525 for nested random CV. \textbf{Interpretation.} Per-class precision, recall and F1, confusion matrices and per-site accuracy; permutation importance computed on held-out sites with the LOSO models (10 repeats), for single features and for groups of correlated features shuffled together; logistic-regression coefficients; and decision-tree rules. \textbf{Additional analyses.} Site identifiability (can the features predict the site?); k-means clustering of weekday profiles; sensitivity to the coverage threshold (50/80/90\%); site-wise robust standardization of features as a label-free mitigation; and performance as a function of the number of training sites.
+
+%=====================================================================
+\section{Results}
+%=====================================================================
+\subsection{Exploratory analysis}
+Fig.~\ref{fig:sites} (left) shows that classes are unevenly distributed across sites: Rat alone contributes 246 buildings, including 84 of the 125 public-services buildings, while Hog is dominated by offices. Fig.~\ref{fig:profiles} (right) shows the expected schedule differences. Education and office buildings have a strong weekday daytime plateau (about 1.3$\times$ the mean at 10--16\,h) and a flat weekend. Lodging buildings, mostly dormitories, have the opposite shape: lowest in the early morning, rising through the evening, and nearly the same on weekends. Entertainment peaks later (17--20\,h). Public services show the weakest daily swing. Monthly profiles (repository Fig.~4) add a seasonal signal: lodging drops sharply in June--July when dormitories empty, education dips mildly in July, public services peak in summer, and offices are the flattest.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{fig01_class_by_site.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{fig03_class_profiles.pdf}
+\caption{Left: class composition of each site (sites sorted by size). Rat holds 67\% of public-services buildings. Right: median mean-scaled weekday and weekend profiles per class (line) with the interquartile range across buildings (band).}
+\label{fig:sites}
+\label{fig:profiles}
+\end{figure*}
+
+The first two principal components explain 54\% of the feature variance, and the five classes overlap heavily in that plane (repository Fig.~5), so only moderate accuracy can be expected. Load shape also carries a strong site signature: a random forest trained to predict the \emph{site} from the same 50 features reaches a balanced accuracy of 0.54 across 15 sites, against 0.07 for chance. This is the mechanism through which random cross-validation can be optimistic.
+
+\subsection{Random versus site-held-out validation}
+Table~\ref{tab:main} and Fig.~\ref{fig:main} give the main result. All three learners clearly beat the majority baseline (macro-F1 0.123) under both schemes, but every one loses substantially when the test site is unseen. The random forest is best under random cross-validation (0.611) but falls to 0.388 under LOSO, a drop of 0.223 (36\%). Logistic regression drops less (0.569 to 0.408) and is the best model at unseen sites; the decision tree is weakest. The paired site-bootstrap interval for the random forest's gap, 0.032 to 0.305, excludes zero (only 0.05\% of replicates show no gap), as does the interval for logistic regression (0.022 to 0.238); for the decision tree the interval just includes zero ($-$0.013 to 0.197). Repeating random CV with different shuffles barely changes macro-F1 (standard deviation over the five repeats 0.004 for the forest and at most 0.027 for any model), so the gap is not shuffle noise.
+
+\begin{table}[t]
+\caption{Macro-F1, balanced accuracy (BA) and accuracy (Acc.) under random 5-fold CV (mean of 5 repeats) and leave-one-site-out. Brackets: 95\% site-bootstrap CI for macro-F1.}
+\label{tab:main}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccc}
+\toprule
+Model & Scheme & Macro-F1 [95\% CI] & BA & Acc. \\
+\midrule
+\multirow{2}{*}{Majority} & Random & 0.123 [0.106, 0.142] & 0.200 & 0.443 \\
+ & LOSO & 0.123 [0.106, 0.142] & 0.200 & 0.443 \\
+\multirow{2}{*}{Logistic reg.} & Random & 0.569 [0.464, 0.592] & 0.594 & 0.582 \\
+ & LOSO & \textbf{0.408} [0.338, 0.477] & 0.442 & 0.444 \\
+\multirow{2}{*}{Decision tree} & Random & 0.455 [0.362, 0.486] & 0.477 & 0.460 \\
+ & LOSO & 0.331 [0.254, 0.401] & 0.376 & 0.387 \\
+\multirow{2}{*}{Random forest} & Random & \textbf{0.611} [0.477, 0.635] & 0.591 & 0.651 \\
+ & LOSO & 0.388 [0.315, 0.451] & 0.416 & 0.491 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig06_scheme_comparison.pdf}
+\caption{Macro-F1 of each model under random 5-fold CV and leave-one-site-out, with 95\% site-bootstrap intervals. Every learner loses at unseen sites; the flexible random forest loses most.}
+\label{fig:main}
+\end{figure}
+
+\subsection{Does tuning change the picture? Nested cross-validation}
+Table~\ref{tab:nested} and Fig.~\ref{fig:nested} repeat the comparison with hyperparameters tuned by nested cross-validation. Tuning changes the scores very little. Under nested LOSO, macro-F1 is 0.411 for logistic regression (fixed: 0.408), 0.331 for the decision tree (0.331) and 0.393 for the random forest (0.388). Under nested random CV the forest scores 0.605 (fixed: 0.611) and logistic regression 0.570 (0.569); only the decision tree gains noticeably (0.455 to 0.502), because the fixed depth of 4 was chosen for readability and deeper trees fit the random folds better, yet the same deeper trees gain nothing at unseen sites. Consequently the gap between the schemes \emph{persists} after tuning: 0.212 for the random forest (paired 95\% site-bootstrap CI 0.017 to 0.306), 0.159 for logistic regression (0.024 to 0.231) and 0.171 for the decision tree (0.043 to 0.249). All three intervals exclude zero, and logistic regression remains the best model at unseen sites.
+
+\begin{table}[t]
+\caption{Fixed versus nested-CV-tuned macro-F1. Gap = random $-$ LOSO (nested), with paired 95\% site-bootstrap CI.}
+\label{tab:nested}
+\centering
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{Random CV} & \multicolumn{2}{c}{LOSO} & Nested gap \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & Fixed & Nested & Fixed & Nested & [95\% CI] \\
+\midrule
+Logistic reg. & 0.569 & 0.570 & 0.408 & \textbf{0.411} & 0.159 [0.024, 0.231] \\
+Decision tree & 0.455 & 0.502 & 0.331 & 0.331 & 0.171 [0.043, 0.249] \\
+Random forest & 0.611 & 0.605 & 0.388 & 0.393 & 0.212 [0.017, 0.306] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig15_nested_cv.pdf}
+\caption{Macro-F1 with fixed hyperparameters (light) and with hyperparameters tuned by nested cross-validation (dark), under random CV (blue) and leave-one-site-out (orange). Tuning barely moves any bar; the gap between schemes remains.}
+\label{fig:nested}
+\end{figure}
+
+The settings chosen in the inner loops are informative. When the inner loop is grouped by site, logistic regression picks the stronger regularization $C=0.1$ in 12 of 16 outer folds, whereas the site-blind inner loop of nested random CV most often picks $C=1$ (13 of 25 folds): validating on unseen sites favors simpler models, consistent with the linear model transferring best. The inner scores also show why the grouping matters. The site-blind inner loop estimates the forest's macro-F1 at 0.608 on average, which matches its random-CV score but is 0.21 above what the tuned forest achieves at unseen sites (0.393), while the site-grouped inner estimate (0.377) is close to that held-out value. Tuning with ordinary cross-validation would therefore report the same optimistic number that this study warns against.
+
+\subsection{Which classes and sites transfer}
+Fig.~\ref{fig:confusion} and Table~\ref{tab:perclass} break the random forest's result down by class. Lodging (F1 0.82 $\rightarrow$ 0.64) and education (0.73 $\rightarrow$ 0.62) transfer best: their schedules (evening-peaking dormitories, daytime classrooms with breaks) are shared across campuses. Entertainment transfers moderately (0.54 $\rightarrow$ 0.44). Office falls to 0.23 because 61\% of offices at unseen sites are predicted as education; on a university campus, administrative offices and teaching buildings follow nearly the same weekday schedule. Public services collapse from 0.51 to 0.00: under LOSO the forest never predicts this class correctly. Public services is the class most concentrated at one site, and at that site (Rat, 84 buildings) recall is 0.65 under random CV but 0.00 when Rat is held out, because the remaining training data contain only 41 public-services buildings from ten sites with heterogeneous functions (libraries, police, maintenance facilities). Logistic regression is the only model that recovers a little of this class at unseen sites (F1 0.06).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{fig07_confusion_rf.pdf}\hfill
+\includegraphics[width=0.34\textwidth]{fig08_per_class_f1.pdf}
+\caption{Random forest. Left: row-normalized confusion matrices (counts in brackets) under random CV (first repeat) and LOSO. Right: per-class F1 under both schemes; the line length is the loss from moving to unseen sites.}
+\label{fig:confusion}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Per-class F1 under random CV / LOSO}
+\label{tab:perclass}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Class (support) & Logistic reg. & Random forest & Change (RF) \\
+\midrule
+Education (539) & 0.66 / 0.52 & 0.73 / 0.62 & $-$0.11 \\
+Office (253) & 0.50 / 0.37 & 0.46 / 0.23 & $-$0.23 \\
+Entertainment (156) & 0.45 / 0.38 & 0.54 / 0.44 & $-$0.09 \\
+Public services (125) & 0.42 / 0.06 & 0.51 / 0.00 & $-$0.51 \\
+Lodging (144) & 0.78 / 0.70 & 0.82 / 0.64 & $-$0.18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Performance also varies strongly by site (Fig.~\ref{fig:sites2}). Held-out accuracy is 0.16 at Eagle and 0.29 at Rat, against 0.66 and 0.67 for the same buildings under random CV, while Lamb, dominated by education, is classified exactly as well as under random CV (0.73). The sites that lose most are those whose class mix or labeling is unusual relative to the rest of the data, which is exactly the situation random CV hides.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig09_per_site_accuracy.pdf}
+\caption{Random-forest accuracy per held-out site (bars, LOSO) compared with the same buildings' accuracy under random CV (dots). $n$: buildings at the site.}
+\label{fig:sites2}
+\end{figure}
+
+\subsection{Which features transfer}
+Permutation importance on held-out sites (Fig.~\ref{fig:importance}) shows that the 24-hour weekday profile, shuffled as a group, is by far the most useful information: shuffling it lowers LOSO macro-F1 by 0.116. The peak/base shape group (0.022) and the monthly profile (0.015) follow. Single features matter little individually (each $\leq$ 0.010) because they are strongly correlated; the most important are the cosine of the peak hour, the winter-holiday ratio, and the weekday loads at 20\,h and 03\,h. Logistic-regression coefficients tell the same story in readable form: the largest positive coefficients are hourly variability and the 19\,h load for entertainment, the morning ramp and weekend-to-weekday ratio for lodging, and the 20\,h load for public services, although individual hourly coefficients should be read with care because neighbouring hours are highly correlated. The decision tree's first split is the weekend-to-weekday ratio ($\leq$0.95 separates buildings with a working week from lodging and entertainment), followed by peak hour and the winter-holiday ratio.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.66\textwidth]{fig10_permutation_importance.pdf}
+\caption{Permutation importance measured on held-out sites (drop in pooled LOSO macro-F1 when shuffled; mean $\pm$ SD over 10 repeats). Left: groups of correlated features shuffled together. Right: the 12 most important single features.}
+\label{fig:importance}
+\end{figure*}
+
+\subsection{Unsupervised view: clustering}
+k-means on the 24 weekday-profile features (Fig.~\ref{fig:clusters}) has its best silhouette at $k=$2, i.e., the data contain few natural profile groups. With $k=5$ the clusters agree only weakly with the use labels (ARI 0.03, NMI 0.11). One cluster with an almost flat centroid captures 88\% of lodging (and 58\% of public-services) buildings, but education, office and entertainment are spread over the same daytime-peaking clusters. This agrees with Park et al.~\cite{park2019apples}: labeled uses do not correspond to distinct load shapes, which bounds what any shape-based classifier can achieve.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig12_clustering.pdf}
+\caption{k-means clustering of weekday profiles. Left: silhouette by $k$. Middle: centroids for $k=5$. Right: share of each class assigned to each cluster.}
+\label{fig:clusters}
+\end{figure*}
+
+\subsection{Robustness checks}
+Table~\ref{tab:robust} shows that the conclusion does not depend on the 80\% coverage threshold: with 50\% or 90\% the gap stays at about 0.22. Expressing every feature relative to its own site (robust $z$-score within site, which needs no labels and could be applied to a new portfolio) did not help: LOSO macro-F1 changed from 0.388 to 0.389 (while random-CV macro-F1 fell from 0.611 to 0.574, which again shows that part of the random-CV score comes from site information). Fig.~\ref{fig:curve} shows performance at an unseen site as a function of the number of training sites: macro-F1 rises from 0.28 with one training site to 0.39 with eight and then plateaus (0.38--0.39 with 12 or 15 sites), far below the 0.61 of random CV. Adding more sites of the same kind is therefore unlikely to close the gap by itself.
+
+\begin{table}[t]
+\caption{Robustness of the random-forest result}
+\label{tab:robust}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrccc}
+\toprule
+Variant & Bldgs & Sites & Random & LOSO & Gap \\
+\midrule
+Coverage $\geq$50\% & 1,291 & 18 & 0.606 & 0.384 & 0.223 \\
+Coverage $\geq$80\% (main) & 1,217 & 16 & 0.611 & 0.388 & 0.223 \\
+Coverage $\geq$90\% & 1,098 & 15 & 0.614 & 0.397 & 0.217 \\
+Site-standardized features & 1,217 & 16 & 0.574 & 0.389 & 0.185 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig14_site_count_curve.pdf}
+\caption{Pooled macro-F1 at unseen sites when the forest (200 trees) is trained on $k$ randomly chosen other sites (mean and range of 3 repeats), versus random CV on all sites.}
+\label{fig:curve}
+\end{figure}
+
+%=====================================================================
+\section{Discussion and Conclusion}
+%=====================================================================
+\textbf{Answer to the research question.} Load-shape features do carry transferable information about building use: at sites never seen in training, the best model reaches a macro-F1 of about 0.41, more than three times the majority baseline, and lodging and education are recognized reliably. However, conventional random cross-validation overstates performance substantially, by 0.22 macro-F1 for the random forest and 0.16 for logistic regression, and with only 16 sites even the lower end of the forest's interval is a real decline. Nested cross-validation shows that this is not a consequence of untuned models: tuning each learner inside the outer folds moves every score by at most 0.05 and leaves the gap at 0.16--0.21.
+
+\textbf{Why the drop happens.} Three findings explain it. First, the features identify the site far better than chance, so under random CV a model can use site signatures as a shortcut. The random forest, the most flexible model, benefits most from that shortcut and therefore loses most at new sites; the linear model, which cannot memorize fine site-specific patterns, transfers better. Nested CV points the same way: tuning on held-out sites selects stronger regularization than tuning on random folds. This reverses the model ranking: the ``best'' model under random CV is not the best at new sites. Second, labels are defined differently across sites. Public services is a catch-all whose meaning at Rat (two thirds of its buildings) differs from elsewhere, and offices on university campuses behave like teaching buildings. Third, natural load-shape groups are fewer than the labeled uses (clustering), so some confusions are irreducible from electricity alone.
+
+\textbf{What this means in practice.} Anyone deploying a building-use classifier on a new portfolio should expect LOSO-level, not random-CV-level, accuracy, and should report site-held-out results. Classes with distinctive schedules (dormitories, schools) can be inferred with reasonable confidence; office versus education and public services should not be inferred from electricity alone.
+
+\textbf{Limitations.} (1)~Sixteen sites, one of which (Rat) holds 20\% of buildings, make site-level intervals wide. (2)~Nested CV searched small grids (4--12 settings per model) to keep the roughly 5,900 extra model fits affordable; wider searches or other learners (e.g., gradient boosting) might gain slightly more, but the near-zero gains observed here suggest that the site shift, not model capacity, limits transfer. With 15 training sites, each inner fold holds out only three sites, so the inner estimates are themselves noisy. (3)~Only electricity was used; weather, floor area and other meters were deliberately excluded to avoid site leakage. (4)~Labels are taken as given, although they are partly inconsistent between sites. (5)~The cleaning thresholds (24\,h, 10$\times$ median) are judgment calls, although the coverage sensitivity check suggests results are not fragile.
+
+\textbf{Future work.} Domain-adaptation methods that align feature distributions across sites, hierarchical labels (e.g., ``campus daytime'' vs.\ ``residential''), adding weather-normalized features, and evaluating on other portfolios (for example, cross-dataset transfer) are natural next steps.
+
+\textbf{Summary.} On 1,217 BDG2 buildings at 16 sites, load-shape classifiers reach macro-F1 0.61 under random cross-validation but about 0.39--0.41 at unseen sites, with or without nested hyperparameter tuning. The weekday hourly profile is the most transferable signal, lodging and education transfer best, and public services fail completely when their dominant site is held out. Site-held-out validation should be the standard for this task.
+
+\section*{Acknowledgment}
+The data are from the Building Data Genome Project~2~\cite{miller2020bdg2}, released by the BUDS Lab and collaborators under an open license. Analysis used Python with pandas, NumPy, scikit-learn~\cite{pedregosa2011scikit} and Matplotlib. \emph{AI-use statement (course policy):} Claude (Anthropic) assisted with the feasibility analysis, code drafting and debugging, and drafting and editing of the proposal, this report and the slides. All results were produced by running the project code on the official data; the author reviewed the code and text and is responsible for the content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

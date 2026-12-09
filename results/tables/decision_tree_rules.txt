@@ -1,0 +1,43 @@
+|--- weekend_to_weekday <= 0.95
+|   |--- peak_hour_cos <= -0.38
+|   |   |--- month_08 <= 0.56
+|   |   |   |--- month_09 <= 0.83
+|   |   |   |   |--- class: Education
+|   |   |   |--- month_09 >  0.83
+|   |   |   |   |--- class: Education
+|   |   |--- month_08 >  0.56
+|   |   |   |--- wd_h16 <= 1.38
+|   |   |   |   |--- class: Education
+|   |   |   |--- wd_h16 >  1.38
+|   |   |   |   |--- class: Office
+|   |--- peak_hour_cos >  -0.38
+|   |   |--- wd_h01 <= 0.84
+|   |   |   |--- peak_hour_sin <= -0.68
+|   |   |   |   |--- class: Entertainment
+|   |   |   |--- peak_hour_sin >  -0.68
+|   |   |   |   |--- class: Education
+|   |   |--- wd_h01 >  0.84
+|   |   |   |--- wd_h15 <= 1.23
+|   |   |   |   |--- class: Entertainment
+|   |   |   |--- wd_h15 >  1.23
+|   |   |   |   |--- class: Office
+|--- weekend_to_weekday >  0.95
+|   |--- holiday_ratio <= 0.86
+|   |   |--- load_factor <= 0.37
+|   |   |   |--- class: Entertainment
+|   |   |--- load_factor >  0.37
+|   |   |   |--- wd_h01 <= 0.80
+|   |   |   |   |--- class: Entertainment
+|   |   |   |--- wd_h01 >  0.80
+|   |   |   |   |--- class: Lodging
+|   |--- holiday_ratio >  0.86
+|   |   |--- wd_h08 <= 0.93
+|   |   |   |--- wd_h18 <= 1.12
+|   |   |   |   |--- class: Entertainment
+|   |   |   |--- wd_h18 >  1.12
+|   |   |   |   |--- class: Entertainment
+|   |   |--- wd_h08 >  0.93
+|   |   |   |--- month_07 <= 1.12
+|   |   |   |   |--- class: Lodging
+|   |   |   |--- month_07 >  1.12
+|   |   |   |   |--- class: Public services

@@ -1,0 +1,16 @@
+[18:12:33] 1/9 Download and load BDG2
+OK  metadata.csv  (0.3 MB)
+OK  electricity.csv  (174.2 MB)
+[18:12:35] 2/9 Clean hourly series
+[18:12:40] 3/9 Select buildings and build features
+[18:12:55] 4/9 Exploratory figures
+[18:13:11] 5/9 Train and evaluate classifiers
+[18:13:11]   Majority baseline: random CV x5, then leave-one-site-out
+[18:13:11]   Logistic regression: random CV x5, then leave-one-site-out
+[18:13:18]   Decision tree: random CV x5, then leave-one-site-out
+[18:13:19]   Random forest: random CV x5, then leave-one-site-out
+[18:14:45] 6/9 Site-level bootstrap
+[18:16:58] 7/9 Permutation importance and model interpretation
+[18:21:26] 8/9 k-means clustering of weekday profiles
+[18:21:28] 9/9 Robustness: coverage threshold, site standardisation, number of sites
+[18:32:55] Done. See results/figures, results/tables and results/metrics.json

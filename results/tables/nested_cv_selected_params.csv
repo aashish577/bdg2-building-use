@@ -1,0 +1,124 @@
+scheme,model,outer_fold,inner_macro_f1,C,repeat,max_depth,min_samples_leaf,max_features
+Nested leave-one-site-out,Logistic regression,Bear,0.3718,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Bobcat,0.3641,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Bull,0.3900,1.0000,,,,
+Nested leave-one-site-out,Logistic regression,Cockatoo,0.3716,10.0000,,,,
+Nested leave-one-site-out,Logistic regression,Crow,0.3672,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Eagle,0.3776,1.0000,,,,
+Nested leave-one-site-out,Logistic regression,Fox,0.3749,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Hog,0.3993,1.0000,,,,
+Nested leave-one-site-out,Logistic regression,Lamb,0.3797,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Moose,0.3675,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Mouse,0.3696,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Panther,0.3779,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Peacock,0.3720,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Rat,0.4104,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Robin,0.3680,0.1000,,,,
+Nested leave-one-site-out,Logistic regression,Wolf,0.3805,0.1000,,,,
+Nested random 5-fold CV,Logistic regression,fold 1,0.5657,0.1000,1.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 2,0.5642,0.1000,1.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 3,0.5624,0.1000,1.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 4,0.5637,10.0000,1.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 5,0.5751,1.0000,1.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 1,0.5606,1.0000,2.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 2,0.5662,1.0000,2.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 3,0.5543,0.1000,2.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 4,0.5492,0.1000,2.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 5,0.5603,0.1000,2.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 1,0.5672,10.0000,3.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 2,0.5511,0.1000,3.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 3,0.5730,1.0000,3.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 4,0.5609,0.1000,3.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 5,0.5702,1.0000,3.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 1,0.5491,0.1000,4.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 2,0.5880,1.0000,4.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 3,0.5711,1.0000,4.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 4,0.5401,0.1000,4.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 5,0.5466,1.0000,4.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 1,0.5717,1.0000,5.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 2,0.5485,1.0000,5.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 3,0.5788,1.0000,5.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 4,0.5667,1.0000,5.0000,,,
+Nested random 5-fold CV,Logistic regression,fold 5,0.5527,1.0000,5.0000,,,
+Nested leave-one-site-out,Decision tree,Bear,0.3348,,,8,5.0000,
+Nested leave-one-site-out,Decision tree,Bobcat,0.2915,,,6,5.0000,
+Nested leave-one-site-out,Decision tree,Bull,0.3472,,,8,10.0000,
+Nested leave-one-site-out,Decision tree,Cockatoo,0.3317,,,8,5.0000,
+Nested leave-one-site-out,Decision tree,Crow,0.2983,,,6,10.0000,
+Nested leave-one-site-out,Decision tree,Eagle,0.3591,,,6,5.0000,
+Nested leave-one-site-out,Decision tree,Fox,0.3619,,,8,5.0000,
+Nested leave-one-site-out,Decision tree,Hog,0.3102,,,6,5.0000,
+Nested leave-one-site-out,Decision tree,Lamb,0.3225,,,6,5.0000,
+Nested leave-one-site-out,Decision tree,Moose,0.3098,,,8,5.0000,
+Nested leave-one-site-out,Decision tree,Mouse,0.3033,,,8,5.0000,
+Nested leave-one-site-out,Decision tree,Panther,0.3347,,,6,5.0000,
+Nested leave-one-site-out,Decision tree,Peacock,0.3236,,,8,20.0000,
+Nested leave-one-site-out,Decision tree,Rat,0.3514,,,6,5.0000,
+Nested leave-one-site-out,Decision tree,Robin,0.2978,,,8,10.0000,
+Nested leave-one-site-out,Decision tree,Wolf,0.2999,,,8,20.0000,
+Nested random 5-fold CV,Decision tree,fold 1,0.4824,,1.0000,8,10.0000,
+Nested random 5-fold CV,Decision tree,fold 2,0.4688,,1.0000,8,10.0000,
+Nested random 5-fold CV,Decision tree,fold 3,0.4550,,1.0000,8,20.0000,
+Nested random 5-fold CV,Decision tree,fold 4,0.4853,,1.0000,8,10.0000,
+Nested random 5-fold CV,Decision tree,fold 5,0.4846,,1.0000,8,5.0000,
+Nested random 5-fold CV,Decision tree,fold 1,0.4881,,2.0000,8,5.0000,
+Nested random 5-fold CV,Decision tree,fold 2,0.4866,,2.0000,6,20.0000,
+Nested random 5-fold CV,Decision tree,fold 3,0.4598,,2.0000,8,5.0000,
+Nested random 5-fold CV,Decision tree,fold 4,0.4864,,2.0000,8,5.0000,
+Nested random 5-fold CV,Decision tree,fold 5,0.4672,,2.0000,6,10.0000,
+Nested random 5-fold CV,Decision tree,fold 1,0.4482,,3.0000,4,5.0000,
+Nested random 5-fold CV,Decision tree,fold 2,0.4867,,3.0000,6,10.0000,
+Nested random 5-fold CV,Decision tree,fold 3,0.4854,,3.0000,8,5.0000,
+Nested random 5-fold CV,Decision tree,fold 4,0.4739,,3.0000,6,5.0000,
+Nested random 5-fold CV,Decision tree,fold 5,0.4784,,3.0000,8,5.0000,
+Nested random 5-fold CV,Decision tree,fold 1,0.4764,,4.0000,8,5.0000,
+Nested random 5-fold CV,Decision tree,fold 2,0.5007,,4.0000,6,10.0000,
+Nested random 5-fold CV,Decision tree,fold 3,0.5021,,4.0000,6,5.0000,
+Nested random 5-fold CV,Decision tree,fold 4,0.4579,,4.0000,8,5.0000,
+Nested random 5-fold CV,Decision tree,fold 5,0.4690,,4.0000,6,5.0000,
+Nested random 5-fold CV,Decision tree,fold 1,0.4819,,5.0000,8,5.0000,
+Nested random 5-fold CV,Decision tree,fold 2,0.4739,,5.0000,8,10.0000,
+Nested random 5-fold CV,Decision tree,fold 3,0.4867,,5.0000,6,5.0000,
+Nested random 5-fold CV,Decision tree,fold 4,0.4844,,5.0000,6,10.0000,
+Nested random 5-fold CV,Decision tree,fold 5,0.4584,,5.0000,8,5.0000,
+Nested leave-one-site-out,Random forest,Bear,0.3853,,,10,1.0000,0.3
+Nested leave-one-site-out,Random forest,Bobcat,0.3632,,,10,2.0000,sqrt
+Nested leave-one-site-out,Random forest,Bull,0.3856,,,None,2.0000,sqrt
+Nested leave-one-site-out,Random forest,Cockatoo,0.3567,,,10,5.0000,sqrt
+Nested leave-one-site-out,Random forest,Crow,0.3728,,,10,2.0000,0.3
+Nested leave-one-site-out,Random forest,Eagle,0.4016,,,None,5.0000,sqrt
+Nested leave-one-site-out,Random forest,Fox,0.3589,,,None,2.0000,0.3
+Nested leave-one-site-out,Random forest,Hog,0.3744,,,10,1.0000,0.3
+Nested leave-one-site-out,Random forest,Lamb,0.3699,,,10,5.0000,0.3
+Nested leave-one-site-out,Random forest,Moose,0.3735,,,10,1.0000,0.3
+Nested leave-one-site-out,Random forest,Mouse,0.3687,,,10,2.0000,sqrt
+Nested leave-one-site-out,Random forest,Panther,0.3833,,,None,2.0000,sqrt
+Nested leave-one-site-out,Random forest,Peacock,0.3685,,,None,2.0000,sqrt
+Nested leave-one-site-out,Random forest,Rat,0.4290,,,10,2.0000,sqrt
+Nested leave-one-site-out,Random forest,Robin,0.3673,,,10,1.0000,sqrt
+Nested leave-one-site-out,Random forest,Wolf,0.3770,,,10,1.0000,0.3
+Nested random 5-fold CV,Random forest,fold 1,0.6179,,1.0000,10,2.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 2,0.6121,,1.0000,10,2.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 3,0.6027,,1.0000,10,5.0000,0.3
+Nested random 5-fold CV,Random forest,fold 4,0.6223,,1.0000,None,2.0000,0.3
+Nested random 5-fold CV,Random forest,fold 5,0.6100,,1.0000,10,1.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 1,0.6143,,2.0000,10,5.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 2,0.6228,,2.0000,10,1.0000,0.3
+Nested random 5-fold CV,Random forest,fold 3,0.5870,,2.0000,None,5.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 4,0.5883,,2.0000,10,5.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 5,0.6135,,2.0000,None,2.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 1,0.6084,,3.0000,None,2.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 2,0.6063,,3.0000,None,2.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 3,0.6117,,3.0000,10,5.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 4,0.5955,,3.0000,10,1.0000,0.3
+Nested random 5-fold CV,Random forest,fold 5,0.6049,,3.0000,None,2.0000,0.3
+Nested random 5-fold CV,Random forest,fold 1,0.5966,,4.0000,10,1.0000,0.3
+Nested random 5-fold CV,Random forest,fold 2,0.6258,,4.0000,10,1.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 3,0.6362,,4.0000,None,5.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 4,0.6028,,4.0000,10,2.0000,0.3
+Nested random 5-fold CV,Random forest,fold 5,0.5989,,4.0000,10,2.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 1,0.6045,,5.0000,10,2.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 2,0.5922,,5.0000,10,2.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 3,0.6179,,5.0000,10,1.0000,sqrt
+Nested random 5-fold CV,Random forest,fold 4,0.6130,,5.0000,None,5.0000,0.3
+Nested random 5-fold CV,Random forest,fold 5,0.6059,,5.0000,None,5.0000,sqrt

@@ -1,0 +1,7 @@
+step,buildings,sites
+Buildings in metadata,1636,19
+With electricity meter,1578,19
+... and a use label,1559,18
+... and >= 80% positive hours,1400,17
+... and real hourly resolution,1336,16
+... and class at >= 5 sites with >= 5 buildings,1217,16
