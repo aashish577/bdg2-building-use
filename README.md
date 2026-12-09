@@ -224,7 +224,7 @@ runtime disconnects, so download before closing the tab.
 
 ---
 
-## 7. Data, license, and AI-use statement
+## 7. Data, license
 
 * Data: C. Miller et al., "The Building Data Genome Project 2," *Scientific Data* 7, 368 (2020),
   <https://github.com/buds-lab/building-data-genome-project-2> (CC BY 4.0 / MIT).
